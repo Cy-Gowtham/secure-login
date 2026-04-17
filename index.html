@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Login</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+    }
+
+    .box {
+      width: 330px;
+      padding: 40px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      animation: fade 0.7s ease;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    input,
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #005fcc;
+    }
+
+    #msg {
+      text-align: center;
+      margin-top: 10px;
+      color: red;
+      font-weight: bold;
+    }
+
+    #success {
+      display: none;
+      font-size: 22px;
+      text-align: center;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <div class="box" id="loginBox">
+    <h2>Secure Login</h2>
+
+    <input type="text" id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+
+    <button onclick="login()">Login</button>
+
+    <p id="msg"></p>
+  </div>
+
+  <div class="box" id="success">
+    🎉 <br /><br />
+    <b>Login Successful!</b> <br /><br />
+    Welcome to your secure page.
+  </div>
+
+  <script>
+    const key = "KEY";
+
+
+    const storedUser = "mczov";
+    const storedPass = "gijmsko";
+
+    function vigenereEncrypt(text, key) {
+      text = text.toUpperCase();
+      key = key.toUpperCase();
+
+      let result = "";
+      let keyIndex = 0;
+
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+
+        if (code >= 65 && code <= 90) {
+          const textPos = code - 65;
+          const keyPos = key.charCodeAt(keyIndex % key.length) - 65;
+          const encPos = (textPos + keyPos) % 26;
+          result += String.fromCharCode(encPos + 65);
+          keyIndex++;
+        } else {
+          result += text[i];
+        }
+      }
+
+      return result.toLowerCase();
+    }
+
+    function login() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+
+      const encUser = vigenereEncrypt(user, key);
+      const encPass = vigenereEncrypt(pass, key);
+
+      if (encUser === storedUser && encPass === storedPass) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("success").style.display = "block";
+      } else {
+        document.getElementById("msg").innerText = "Invalid Credentials!";
+      }
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        login();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        document.getElementById("password").focus();
+      }
+
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        document.getElementById("username").focus();
+      }
+    });
+  </script>
+</body>
+</html>
